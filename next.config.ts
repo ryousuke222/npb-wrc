@@ -2,10 +2,16 @@ import type { NextConfig } from "next";
 import { networkInterfaces } from "node:os";
 
 function localIpv4Addresses(): string[] {
-  return Object.values(networkInterfaces())
-    .flatMap((entries) => entries ?? [])
-    .filter((entry) => entry.family === "IPv4" && !entry.internal)
-    .map((entry) => entry.address);
+  if (process.env.NODE_ENV !== "development") return [];
+  try {
+    return Object.values(networkInterfaces())
+      .flatMap((entries) => entries ?? [])
+      .filter((entry) => entry.family === "IPv4" && !entry.internal)
+      .map((entry) => entry.address);
+  } catch {
+    // Sandboxed hosts may not allow enumerating interfaces; localhost still works.
+    return [];
+  }
 }
 
 const nextConfig: NextConfig = {

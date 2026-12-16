@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getAvailableYears, getPlayerHistory, getYearData } from "@/lib/data";
+import { cohortStanding, eraLabUrl, ERA_LEAGUES, getCohort } from "@/lib/eraLab";
 import { getSameAgeComparison, getSimilarSeasons } from "@/lib/playerInsights";
 import { readableOnLight, teamColor, withAlpha } from "@/lib/teamColors";
 import { fmtWrcPlus, wrcPlusTextColor } from "@/lib/wrc";
@@ -85,15 +86,13 @@ export default async function PlayerPage({
   // 規定打席に関わらず全打者内で順位を出す（実際のタイトル戦の扱いに合わせている）。
   const leagueBatters = data.batters.filter((b) => b.league === batter.league);
   const qualifiedLeagueBatters = leagueBatters.filter((b) => b.qualified);
-  const wrcLeagueRank = batter.qualified
-    ? qualifiedLeagueBatters.filter((b) => b.wrcPlus > batter.wrcPlus).length + 1
-    : null;
-  // 「上位◯%」は順位の割合で示す。従来の値はパーセンタイル（首位ほど100%）を
-  // そのまま使っていたため、首位が「上位100%」と逆の意味で表示されていた。
-  const wrcTopPercent =
-    wrcLeagueRank !== null && qualifiedLeagueBatters.length > 0
-      ? Math.max(1, Math.ceil((wrcLeagueRank / qualifiedLeagueBatters.length) * 100))
-      : null;
+  const cohort = getCohort(leagueBatters, batter.league);
+  const standing = cohortStanding(cohort.sorted, batter);
+  const wrcLeagueRank = standing?.rank ?? null;
+  const labUrl = eraLabUrl(
+    { year, league: batter.league },
+    { year, league: batter.league === "central" ? "pacific" : "central" }
+  );
   const teamRank = batter.qualified
     ? data.batters.filter((entry) => entry.teamId === batter.teamId && entry.qualified && entry.wrcPlus > batter.wrcPlus).length + 1
     : null;
@@ -195,8 +194,8 @@ export default async function PlayerPage({
               <span>{batter.league === "central" ? "セ・リーグ" : "パ・リーグ"}</span>
               <span className="text-zinc-300">/</span>
               <span>
-                {batter.leagueRank !== null
-                  ? `規定打席内 ${batter.leagueRank}位`
+                {standing
+                  ? `規定打席内 ${standing.tied > 1 ? "同率" : ""}${standing.rank}位`
                   : "規定打席未到達・参考記録"}
               </span>
             </div>
@@ -262,11 +261,18 @@ export default async function PlayerPage({
               </span>
               <span className="pb-1 text-sm font-bold text-zinc-500">wRC+</span>
             </div>
-            {wrcTopPercent !== null && (
-              <p className="mt-2 text-xs font-semibold text-zinc-500">
-                リーグ規定到達者の上位{wrcTopPercent}%
+            {standing && (
+              <p className="mt-2 text-xs font-bold text-zinc-700">
+                {ERA_LEAGUES[batter.league]}の規定打者{standing.count}人中、
+                {standing.tied > 1 ? "同率" : ""}{standing.rank}位
               </p>
             )}
+            {cohort.median !== null && (
+              <p className="mt-1 text-xs text-zinc-700">同年・同リーグの規定打者中央値：{cohort.median.toFixed(1)}</p>
+            )}
+            <Link href={labUrl} prefetch={false} className="mt-2 inline-flex min-h-9 items-center text-xs font-bold text-teal-800 underline underline-offset-4">
+              この年の打撃環境を見る →
+            </Link>
           </div>
         </div>
 

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAvailableYears, getYearData } from "@/lib/data";
+import { eraLabUrl } from "@/lib/eraLab";
 import { formatGeneratedAtJa } from "@/lib/date";
 import YearNav from "@/app/components/YearNav";
 import RankingView from "@/app/components/RankingView";
@@ -46,7 +48,18 @@ export default async function YearPage({
       <PageIntro
         compact
         title={`${year}年 NPB最強打者ランキング`}
-        description="wRC+順。打席数やリーグ・球団で絞り込めます。"
+        description={
+          <>
+            wRC+順。打席数やリーグ・球団で絞り込めます。
+            <Link
+              href={eraLabUrl({ year, league: "central" }, { year, league: "pacific" })}
+              prefetch={false}
+              className="ml-2 inline-block font-bold text-teal-800 underline underline-offset-4"
+            >
+              この年のセ・パを分析 →
+            </Link>
+          </>
+        }
         meta={
           isLatestYear &&
           (generatedAt || !data.seasonComplete) && (

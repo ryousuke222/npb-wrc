@@ -172,6 +172,19 @@ export default async function Home() {
         </nav>
       </header>
 
+      <Link
+        href="/era-lab"
+        prefetch={false}
+        className="group mt-5 flex min-h-20 items-center justify-between gap-3 rounded-2xl border border-teal-200 bg-teal-50 px-4 py-3 transition-colors hover:border-teal-500 sm:px-5"
+      >
+        <span>
+          <span className="block text-[10px] font-bold tracking-[0.16em] text-teal-800">分析ツール</span>
+          <span className="mt-0.5 block text-lg font-black text-zinc-950">打撃環境ラボ</span>
+          <span className="block text-xs leading-5 text-zinc-700">年度・リーグ別の得点環境とwRC+分布を比較する</span>
+        </span>
+        <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-lg font-bold text-teal-800 group-hover:bg-teal-100">→</span>
+      </Link>
+
       {dashboard && (
         <section className="mt-7 sm:mt-8">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">

@@ -34,3 +34,19 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## 打撃環境ラボ
+
+`/era-lab` compares two year/league pairs. The selection is stored in the URL
+(`a`, `al`, `b`, `bl`), so it can be shared and restored without client state.
+
+- The league-wide rows use the existing league aggregates, not a simple average
+  of qualified hitters. Runs and home runs are expressed per 600 PA.
+- The distribution and percentiles use qualified hitters only and group by the
+  same rounded wRC+ that appears in the UI. These are contextual comparisons,
+  not new wRC+ calculations or adjustments to the underlying data.
+- Incomplete seasons are marked. Player pages link back to the corresponding
+  year and league in the lab.
+
+Run `npm run test:era-lab` to check query handling, ties, bin boundaries and
+summary consistency against every committed season for both leagues.
